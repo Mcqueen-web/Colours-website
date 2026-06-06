@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Colorly — Color Palette Generator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="coolors.css">
+</head>
+<body>
+
+    <!-- NAV -->
+    <header class="header">
+        <nav class="nav">
+            <a href="#" class="logo">
+                <div class="logo-squares">
+                    <span style="background:#FF6B6B"></span>
+                    <span style="background:#FFD93D"></span>
+                    <span style="background:#6BCB77"></span>
+                    <span style="background:#4D96FF"></span>
+                    <span style="background:#C77DFF"></span>
+                    <span style="background:#FF9F1C"></span>
+                </div>
+                <strong>colorly</strong>
+            </a>
+            <ul class="nav-links">
+                <li><a href="#">Generator</a></li>
+                <li><a href="#">Tools ▾</a></li>
+                <li><a href="#">Contrast Checker</a></li>
+            </ul>
+            <div class="nav-right">
+                <a href="#" class="btn-signin">Sign in</a>
+                <a href="#" class="btn-signup">Sign up</a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- GENERATOR -->
+    <main class="generator">
+        <div class="gen-bar">
+            <p class="gen-hint">
+                <strong>Hover</strong> a color to change it &nbsp;·&nbsp;
+                <strong>Click the lock</strong> to keep it &nbsp;·&nbsp;
+                Press <kbd>Space</kbd> to generate
+            </p>
+            <button class="btn-gen" id="genBtn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline points="1 4 1 10 7 10"/><polyline points="23 20 23 14 17 14"/>
+                    <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4-4.64 4.36A9 9 0 0 1 3.51 15"/>
+                </svg>
+                Generate
+            </button>
+        </div>
+        <div class="strips" id="strips"></div>
+    </main>
+
+    <script>
+    /* ---- UTILS ---- */
+    function randomHex() {
+        return '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0');
+    }
+    function hexToRgb(hex) {
+        hex = hex.replace(/^#/, '');
+        const n = parseInt(hex, 16);
+        return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+    }
+    function luminance(hex) {
+        const { r, g, b } = hexToRgb(hex);
+        return [r, g, b].reduce((sum, v, i) => {
+            v /= 255;
+            v = v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+            return sum + v * [0.2126, 0.7152, 0.0722][i];
+        }, 0);
+    }
+    function textColor(hex) {
+        return luminance(hex) > 0.38 ? '#1A1A1A' : '#FFFFFF';
+    }
+
+    /* ---- STATE ---- */
+    let colors = ['#E8A87C', '#EAD8C8', '#A5B9A0', '#7191BB', '#9A82B4'];
+    let locked  = [false, false, false, false, false];
+
+    const UNLOCK = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>`;
+    const LOCK   = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
+    const COPY   = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+
+    /* ---- BUILD STRIPS ---- */
+    function buildStrips() {
+        const wrap = document.getElementById('strips');
+        wrap.innerHTML = '';
+        colors.forEach((color, i) => {
+            const strip = document.createElement('div');
+            strip.className = 'strip' + (locked[i] ? ' locked' : '');
+            strip.innerHTML = `
+                <div class="strip-controls">
+                    <button class="sctl-btn lock-btn" title="${locked[i] ? 'Unlock' : 'Lock'}">${locked[i] ? LOCK : UNLOCK}</button>
+                    <button class="sctl-btn copy-btn" title="Copy hex">${COPY}</button>
+                </div>
+                <div class="strip-bottom"><span class="strip-hex"></span></div>
+                <div class="copied-toast">Copied!</div>
+            `;
+            paint(strip, color, i);
+
+            strip.addEventListener('mouseenter', () => {
+                if (!locked[i]) {
+                    const c = randomHex();
+                    colors[i] = c;
+                    paint(strip, c, i);
+                }
+            });
+
+            strip.querySelector('.lock-btn').addEventListener('click', e => {
+                e.stopPropagation();
+                locked[i] = !locked[i];
+                strip.classList.toggle('locked', locked[i]);
+                strip.querySelector('.lock-btn').innerHTML = locked[i] ? LOCK : UNLOCK;
+                strip.querySelector('.lock-btn').title = locked[i] ? 'Unlock' : 'Lock';
+            });
+
+            strip.querySelector('.copy-btn').addEventListener('click', e => {
+                e.stopPropagation();
+                navigator.clipboard?.writeText(colors[i]).catch(() => {});
+                const t = strip.querySelector('.copied-toast');
+                t.classList.add('show');
+                setTimeout(() => t.classList.remove('show'), 1400);
+            });
+
+            wrap.appendChild(strip);
+        });
+    }
+
+    function paint(strip, hex, i) {
+        strip.style.backgroundColor = hex;
+        const tc = textColor(hex);
+        strip.style.color = tc;
+        const hexEl = strip.querySelector('.strip-hex');
+        if (hexEl) hexEl.textContent = hex.toUpperCase();
+        strip.querySelectorAll('.sctl-btn').forEach(b => {
+            b.style.color = tc;
+            b.style.borderColor = tc === '#FFFFFF' ? 'rgba(255,255,255,0.35)' : 'rgba(0,0,0,0.18)';
+            b.style.background   = tc === '#FFFFFF' ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.07)';
+        });
+    }
+
+    function generateAll() {
+        document.querySelectorAll('.strip').forEach((strip, i) => {
+            if (!locked[i]) {
+                const c = randomHex();
+                colors[i] = c;
+                paint(strip, c, i);
+            }
+        });
+    }
+
+    document.getElementById('genBtn').addEventListener('click', generateAll);
+    document.addEventListener('keydown', e => {
+        if (e.code === 'Space' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'BUTTON') {
+            e.preventDefault();
+            generateAll();
+        }
+    });
+
+    buildStrips();
+    </script>
+
+</body>
+</html>
