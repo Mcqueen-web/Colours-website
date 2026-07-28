@@ -9,160 +9,295 @@
     <link rel="stylesheet" href="coolors.css">
 </head>
 <body>
-
-    <!-- NAV -->
     <header class="header">
         <nav class="nav">
-            <a href="#" class="logo">
+            <button class="logo nav-view" data-view="generator" aria-label="Open generator">
                 <div class="logo-squares">
-                    <span style="background:#FF6B6B"></span>
-                    <span style="background:#FFD93D"></span>
-                    <span style="background:#6BCB77"></span>
-                    <span style="background:#4D96FF"></span>
-                    <span style="background:#C77DFF"></span>
-                    <span style="background:#FF9F1C"></span>
+                    <span style="background:#FF6B6B"></span><span style="background:#FFD93D"></span>
+                    <span style="background:#6BCB77"></span><span style="background:#4D96FF"></span>
+                    <span style="background:#C77DFF"></span><span style="background:#FF9F1C"></span>
                 </div>
                 <strong>colorly</strong>
-            </a>
+            </button>
+
             <ul class="nav-links">
-                <li><a href="#">Generator</a></li>
-                <li><a href="#">Tools ▾</a></li>
-                <li><a href="#">Contrast Checker</a></li>
+                <li><button class="nav-link nav-view active" data-view="generator">Generator</button></li>
+                <li class="tools-wrap">
+                    <button class="nav-link" id="toolsBtn" aria-expanded="false">Tools <span>▾</span></button>
+                    <div class="tools-menu" id="toolsMenu">
+                        <button id="copyPaletteBtn">Copy palette</button>
+                        <button id="exportCssBtn">Export CSS</button>
+                        <button id="resetBtn">Reset colors</button>
+                    </div>
+                </li>
+                <li><button class="nav-link nav-view" data-view="contrast">Contrast Checker</button></li>
             </ul>
+
             <div class="nav-right">
-                <a href="#" class="btn-signin">Sign in</a>
-                <a href="#" class="btn-signup">Sign up</a>
+                <button class="btn-signin auth-open" data-mode="Sign in">Sign in</button>
+                <button class="btn-signup auth-open" data-mode="Sign up">Sign up</button>
             </div>
         </nav>
     </header>
 
-    <!-- GENERATOR -->
-    <main class="generator">
+    <main id="generatorView" class="generator app-view active-view">
         <div class="gen-bar">
-            <p class="gen-hint">
-                <strong>Hover</strong> a color to change it &nbsp;·&nbsp;
-                <strong>Click the lock</strong> to keep it &nbsp;·&nbsp;
-                Press <kbd>Space</kbd> to generate
-            </p>
+            <p class="gen-hint"><strong>Hover</strong> a color to change it &nbsp;·&nbsp; <strong>Click the lock</strong> to keep it &nbsp;·&nbsp; Press <kbd>Space</kbd> to generate</p>
             <button class="btn-gen" id="genBtn">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                    <polyline points="1 4 1 10 7 10"/><polyline points="23 20 23 14 17 14"/>
-                    <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4-4.64 4.36A9 9 0 0 1 3.51 15"/>
-                </svg>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1 4 1 10 7 10"/><polyline points="23 20 23 14 17 14"/><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4-4.64 4.36A9 9 0 0 1 3.51 15"/></svg>
                 Generate
             </button>
         </div>
         <div class="strips" id="strips"></div>
     </main>
 
+    <main id="contrastView" class="contrast-page app-view" aria-hidden="true">
+        <section class="contrast-shell">
+            <div class="contrast-intro">
+                <span class="eyebrow">Accessibility tool</span>
+                <h1>Make every color pairing readable.</h1>
+                <p>Choose a text color and a background color. Colorly calculates the WCAG contrast ratio and checks common accessibility levels instantly.</p>
+            </div>
+
+            <div class="checker-grid">
+                <section class="checker-panel">
+                    <div class="color-field">
+                        <label for="textHex">Text color</label>
+                        <div class="color-control">
+                            <input type="color" id="textPicker" value="#17171D" aria-label="Choose text color">
+                            <input type="text" id="textHex" value="#17171D" maxlength="7" spellcheck="false" aria-label="Text color hex value">
+                        </div>
+                        <p class="field-error" id="textError"></p>
+                    </div>
+
+                    <button class="swap-btn" id="swapBtn" title="Swap text and background colors" aria-label="Swap colors">⇅</button>
+
+                    <div class="color-field">
+                        <label for="bgHex">Background color</label>
+                        <div class="color-control">
+                            <input type="color" id="bgPicker" value="#F5F2EB" aria-label="Choose background color">
+                            <input type="text" id="bgHex" value="#F5F2EB" maxlength="7" spellcheck="false" aria-label="Background color hex value">
+                        </div>
+                        <p class="field-error" id="bgError"></p>
+                    </div>
+
+                    <button class="use-palette-btn" id="usePaletteBtn">Use first two palette colors</button>
+                </section>
+
+                <section class="preview-card" id="previewCard">
+                    <span class="preview-label">Live preview</span>
+                    <h2>Color should feel bold, not difficult.</h2>
+                    <p>Readable design helps more people understand, navigate, and enjoy what you create.</p>
+                    <button type="button">Sample button</button>
+                </section>
+
+                <section class="results-panel">
+                    <div class="ratio-block">
+                        <span>Contrast ratio</span>
+                        <strong id="ratioValue">—</strong>
+                        <p id="ratioSummary">Checking your colors…</p>
+                    </div>
+                    <div class="result-list">
+                        <div class="result-row"><div><strong>AA</strong><span>Normal text</span></div><span class="status" id="aaNormal">—</span></div>
+                        <div class="result-row"><div><strong>AA</strong><span>Large text</span></div><span class="status" id="aaLarge">—</span></div>
+                        <div class="result-row"><div><strong>AAA</strong><span>Normal text</span></div><span class="status" id="aaaNormal">—</span></div>
+                        <div class="result-row"><div><strong>AAA</strong><span>Large text</span></div><span class="status" id="aaaLarge">—</span></div>
+                    </div>
+                </section>
+            </div>
+        </section>
+    </main>
+
+    <div class="modal-backdrop" id="authModal" hidden>
+        <section class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+            <button class="modal-close" id="modalClose" aria-label="Close">×</button>
+            <h2 id="authTitle">Sign in</h2>
+            <p>This demo stores nothing online, but the form is fully validated.</p>
+            <form id="authForm">
+                <label>Email<input type="email" id="authEmail" placeholder="you@example.com" required></label>
+                <label>Password<input type="password" id="authPassword" minlength="6" placeholder="At least 6 characters" required></label>
+                <button class="btn-gen" type="submit">Continue</button>
+            </form>
+        </section>
+    </div>
+
+    <div class="global-toast" id="globalToast" role="status"></div>
+
     <script>
-    /* ---- UTILS ---- */
-    function randomHex() {
-        return '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0');
+    const DEFAULT_COLORS = ['#E8A87C', '#EAD8C8', '#A5B9A0', '#7191BB', '#9A82B4'];
+    let colors = [...DEFAULT_COLORS];
+    let locked = [false, false, false, false, false];
+
+    const UNLOCK = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>`;
+    const LOCK = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
+    const COPY = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+
+    function randomHex() { return '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0').toUpperCase(); }
+    function normalizeHex(value) {
+        let v = value.trim().toUpperCase();
+        if (!v.startsWith('#')) v = '#' + v;
+        return /^#[0-9A-F]{6}$/.test(v) ? v : null;
     }
     function hexToRgb(hex) {
-        hex = hex.replace(/^#/, '');
-        const n = parseInt(hex, 16);
+        const value = normalizeHex(hex);
+        if (!value) return null;
+        const n = parseInt(value.slice(1), 16);
         return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
     }
     function luminance(hex) {
-        const { r, g, b } = hexToRgb(hex);
-        return [r, g, b].reduce((sum, v, i) => {
+        const rgb = hexToRgb(hex);
+        if (!rgb) return 0;
+        const values = [rgb.r, rgb.g, rgb.b].map(v => {
             v /= 255;
-            v = v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-            return sum + v * [0.2126, 0.7152, 0.0722][i];
-        }, 0);
+            return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+        });
+        return values[0] * 0.2126 + values[1] * 0.7152 + values[2] * 0.0722;
     }
-    function textColor(hex) {
-        return luminance(hex) > 0.38 ? '#1A1A1A' : '#FFFFFF';
+    function contrastRatio(a, b) {
+        const l1 = luminance(a), l2 = luminance(b);
+        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    }
+    function textColor(hex) { return luminance(hex) > 0.38 ? '#17171D' : '#FFFFFF'; }
+
+    function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+        const area = document.createElement('textarea');
+        area.value = text; area.style.position = 'fixed'; area.style.opacity = '0';
+        document.body.appendChild(area); area.select(); document.execCommand('copy'); area.remove();
+        return Promise.resolve();
+    }
+    function toast(message) {
+        const el = document.getElementById('globalToast');
+        el.textContent = message; el.classList.add('show');
+        clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove('show'), 1800);
     }
 
-    /* ---- STATE ---- */
-    let colors = ['#E8A87C', '#EAD8C8', '#A5B9A0', '#7191BB', '#9A82B4'];
-    let locked  = [false, false, false, false, false];
-
-    const UNLOCK = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>`;
-    const LOCK   = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
-    const COPY   = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
-
-    /* ---- BUILD STRIPS ---- */
     function buildStrips() {
         const wrap = document.getElementById('strips');
         wrap.innerHTML = '';
         colors.forEach((color, i) => {
             const strip = document.createElement('div');
             strip.className = 'strip' + (locked[i] ? ' locked' : '');
-            strip.innerHTML = `
-                <div class="strip-controls">
-                    <button class="sctl-btn lock-btn" title="${locked[i] ? 'Unlock' : 'Lock'}">${locked[i] ? LOCK : UNLOCK}</button>
-                    <button class="sctl-btn copy-btn" title="Copy hex">${COPY}</button>
-                </div>
-                <div class="strip-bottom"><span class="strip-hex"></span></div>
-                <div class="copied-toast">Copied!</div>
-            `;
-            paint(strip, color, i);
-
+            strip.dataset.index = String(i + 1).padStart(2, '0');
+            strip.innerHTML = `<div class="strip-controls"><button class="sctl-btn lock-btn" title="${locked[i] ? 'Unlock' : 'Lock'}">${locked[i] ? LOCK : UNLOCK}</button><button class="sctl-btn copy-btn" title="Copy hex">${COPY}</button></div><div class="strip-bottom"><span class="strip-hex"></span></div><div class="copied-toast">Copied!</div>`;
+            paint(strip, color);
             strip.addEventListener('mouseenter', () => {
-                if (!locked[i]) {
-                    const c = randomHex();
-                    colors[i] = c;
-                    paint(strip, c, i);
+                if (!locked[i] && window.matchMedia('(hover:hover)').matches) {
+                    colors[i] = randomHex(); paint(strip, colors[i]);
                 }
             });
-
             strip.querySelector('.lock-btn').addEventListener('click', e => {
-                e.stopPropagation();
-                locked[i] = !locked[i];
-                strip.classList.toggle('locked', locked[i]);
-                strip.querySelector('.lock-btn').innerHTML = locked[i] ? LOCK : UNLOCK;
-                strip.querySelector('.lock-btn').title = locked[i] ? 'Unlock' : 'Lock';
+                e.stopPropagation(); locked[i] = !locked[i]; strip.classList.toggle('locked', locked[i]);
+                e.currentTarget.innerHTML = locked[i] ? LOCK : UNLOCK;
+                e.currentTarget.title = locked[i] ? 'Unlock' : 'Lock';
             });
-
             strip.querySelector('.copy-btn').addEventListener('click', e => {
-                e.stopPropagation();
-                navigator.clipboard?.writeText(colors[i]).catch(() => {});
-                const t = strip.querySelector('.copied-toast');
-                t.classList.add('show');
-                setTimeout(() => t.classList.remove('show'), 1400);
+                e.stopPropagation(); copyText(colors[i]).then(() => {
+                    const t = strip.querySelector('.copied-toast'); t.classList.add('show');
+                    setTimeout(() => t.classList.remove('show'), 1400);
+                });
             });
-
             wrap.appendChild(strip);
         });
     }
-
-    function paint(strip, hex, i) {
+    function paint(strip, hex) {
         strip.style.backgroundColor = hex;
-        const tc = textColor(hex);
-        strip.style.color = tc;
-        const hexEl = strip.querySelector('.strip-hex');
-        if (hexEl) hexEl.textContent = hex.toUpperCase();
+        const tc = textColor(hex); strip.style.color = tc;
+        strip.querySelector('.strip-hex').textContent = hex.toUpperCase();
         strip.querySelectorAll('.sctl-btn').forEach(b => {
             b.style.color = tc;
-            b.style.borderColor = tc === '#FFFFFF' ? 'rgba(255,255,255,0.35)' : 'rgba(0,0,0,0.18)';
-            b.style.background   = tc === '#FFFFFF' ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.07)';
+            b.style.borderColor = tc === '#FFFFFF' ? 'rgba(255,255,255,.35)' : 'rgba(0,0,0,.18)';
+            b.style.background = tc === '#FFFFFF' ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.07)';
+        });
+    }
+    function generateAll() {
+        document.querySelectorAll('.strip').forEach((strip, i) => {
+            if (!locked[i]) { colors[i] = randomHex(); paint(strip, colors[i]); }
         });
     }
 
-    function generateAll() {
-        document.querySelectorAll('.strip').forEach((strip, i) => {
-            if (!locked[i]) {
-                const c = randomHex();
-                colors[i] = c;
-                paint(strip, c, i);
-            }
-        });
+    const textHex = document.getElementById('textHex');
+    const bgHex = document.getElementById('bgHex');
+    const textPicker = document.getElementById('textPicker');
+    const bgPicker = document.getElementById('bgPicker');
+
+    function setStatus(id, passes) {
+        const el = document.getElementById(id);
+        el.textContent = passes ? 'Pass' : 'Fail';
+        el.className = 'status ' + (passes ? 'pass' : 'fail');
     }
+    function updateContrast() {
+        const fg = normalizeHex(textHex.value), bg = normalizeHex(bgHex.value);
+        document.getElementById('textError').textContent = fg ? '' : 'Enter a six-digit hex color.';
+        document.getElementById('bgError').textContent = bg ? '' : 'Enter a six-digit hex color.';
+        textHex.classList.toggle('invalid', !fg); bgHex.classList.toggle('invalid', !bg);
+        if (!fg || !bg) return;
+        textHex.value = fg; bgHex.value = bg; textPicker.value = fg; bgPicker.value = bg;
+        const ratio = contrastRatio(fg, bg);
+        const preview = document.getElementById('previewCard');
+        preview.style.color = fg; preview.style.backgroundColor = bg;
+        preview.querySelector('button').style.color = bg; preview.querySelector('button').style.backgroundColor = fg;
+        document.getElementById('ratioValue').textContent = ratio.toFixed(2) + ':1';
+        document.getElementById('ratioSummary').textContent = ratio >= 7 ? 'Excellent contrast for most text.' : ratio >= 4.5 ? 'Good contrast for normal text.' : ratio >= 3 ? 'Suitable only for large text.' : 'This pairing needs more contrast.';
+        setStatus('aaNormal', ratio >= 4.5); setStatus('aaLarge', ratio >= 3);
+        setStatus('aaaNormal', ratio >= 7); setStatus('aaaLarge', ratio >= 4.5);
+    }
+    function bindColorInputs(textInput, picker) {
+        picker.addEventListener('input', () => { textInput.value = picker.value.toUpperCase(); updateContrast(); });
+        textInput.addEventListener('input', () => {
+            const n = normalizeHex(textInput.value); if (n) { picker.value = n; updateContrast(); }
+            else { textInput.classList.add('invalid'); }
+        });
+        textInput.addEventListener('blur', updateContrast);
+        textInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); updateContrast(); textInput.blur(); } });
+    }
+    bindColorInputs(textHex, textPicker); bindColorInputs(bgHex, bgPicker);
+
+    document.getElementById('swapBtn').addEventListener('click', () => {
+        const old = textHex.value; textHex.value = bgHex.value; bgHex.value = old; updateContrast();
+    });
+    document.getElementById('usePaletteBtn').addEventListener('click', () => {
+        textHex.value = colors[0]; bgHex.value = colors[1]; updateContrast(); toast('Palette colors added');
+    });
+
+    function switchView(name) {
+        document.querySelectorAll('.app-view').forEach(v => {
+            const active = v.id === name + 'View'; v.classList.toggle('active-view', active); v.setAttribute('aria-hidden', String(!active));
+        });
+        document.querySelectorAll('.nav-view').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+        document.body.classList.toggle('contrast-open', name === 'contrast');
+        if (name === 'contrast') updateContrast();
+    }
+    document.querySelectorAll('.nav-view').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.view)));
 
     document.getElementById('genBtn').addEventListener('click', generateAll);
     document.addEventListener('keydown', e => {
-        if (e.code === 'Space' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'BUTTON') {
-            e.preventDefault();
-            generateAll();
-        }
+        if (e.code === 'Space' && document.getElementById('generatorView').classList.contains('active-view') && !['INPUT','BUTTON','TEXTAREA'].includes(e.target.tagName)) { e.preventDefault(); generateAll(); }
+        if (e.key === 'Escape') { closeTools(); closeModal(); }
     });
 
-    buildStrips();
-    </script>
+    const toolsBtn = document.getElementById('toolsBtn'), toolsMenu = document.getElementById('toolsMenu');
+    function closeTools() { toolsMenu.classList.remove('show'); toolsBtn.setAttribute('aria-expanded', 'false'); }
+    toolsBtn.addEventListener('click', e => { e.stopPropagation(); const open = toolsMenu.classList.toggle('show'); toolsBtn.setAttribute('aria-expanded', String(open)); });
+    document.addEventListener('click', closeTools);
+    document.getElementById('copyPaletteBtn').addEventListener('click', () => copyText(colors.join(', ')).then(() => toast('Palette copied')));
+    document.getElementById('exportCssBtn').addEventListener('click', () => {
+        const css = `:root {\n${colors.map((c,i)=>`  --color-${i+1}: ${c};`).join('\n')}\n}`;
+        const blob = new Blob([css], {type:'text/css'}); const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = 'colorly-palette.css'; a.click(); URL.revokeObjectURL(url); toast('CSS file exported');
+    });
+    document.getElementById('resetBtn').addEventListener('click', () => { colors = [...DEFAULT_COLORS]; locked.fill(false); buildStrips(); toast('Palette reset'); });
 
+    const modal = document.getElementById('authModal');
+    function closeModal() { modal.hidden = true; document.body.classList.remove('modal-open'); }
+    document.querySelectorAll('.auth-open').forEach(btn => btn.addEventListener('click', () => {
+        document.getElementById('authTitle').textContent = btn.dataset.mode; modal.hidden = false; document.body.classList.add('modal-open'); document.getElementById('authEmail').focus();
+    }));
+    document.getElementById('modalClose').addEventListener('click', closeModal);
+    modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+    document.getElementById('authForm').addEventListener('submit', e => { e.preventDefault(); if (!e.currentTarget.reportValidity()) return; closeModal(); e.currentTarget.reset(); toast('Demo form submitted successfully'); });
+
+    buildStrips(); updateContrast();
+    </script>
 </body>
 </html>
